@@ -2,307 +2,546 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#090d16">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Camelot Wheel - Harmonic Mixing & Energy Boost</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  :root {
+    --bg: #0b0e14;
+    --panel: #131822;
+    --border: #232c3d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --boost1: #f97316;
+    --boost2: #ef4444;
+    --compat: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", Arial, sans-serif;
-    background: #090d16;
-    color: #f8fafc;
-    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: max(16px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+    min-height: 100vh;
+    padding: 12px;
+    user-select: none;
   }
-  header { text-align: center; margin-bottom: 12px; width: 100%; max-width: 560px; }
-  h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.4px; color: #38bdf8; }
-  p.subtitle { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
-  .wheel-container { position: relative; width: 100%; max-width: 520px; aspect-ratio: 1 / 1; margin: 0 auto; }
-  svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55)); }
-  .wedge { cursor: pointer; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
-  .wedge-label { pointer-events: none; text-anchor: middle; dominant-baseline: central; transition: opacity 0.2s ease; }
-  .key-code { font-weight: 800; font-size: 16.5px; }
-  .key-name { font-weight: 800; font-size: 12.5px; }
+  .header {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .title-box h1 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .title-box p {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn.muted-state {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.5);
+    color: #fca5a5;
+  }
+  .btn.sound-on {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+  }
+  .wheel-wrap {
+    width: 100%;
+    max-width: 470px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 2px 0 10px;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .sector {
+    cursor: pointer;
+    transition: opacity 0.2s ease, stroke-width 0.15s ease;
+  }
+  .sector.dimmed {
+    opacity: 0.24;
+  }
+  .sector.active-main {
+    stroke: #ffffff;
+    stroke-width: 3.2px;
+  }
+  .sector.active-compat {
+    stroke: var(--compat);
+    stroke-width: 2.5px;
+  }
+  .sector.active-boost1 {
+    stroke: var(--boost1);
+    stroke-width: 2.8px;
+  }
+  .sector.active-boost2 {
+    stroke: var(--boost2);
+    stroke-width: 2.8px;
+  }
   .info-panel {
     width: 100%;
     max-width: 520px;
-    background: #111827;
-    border: 1px solid #1e293b;
-    border-radius: 16px;
-    padding: 16px;
-    margin-top: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
   }
   .selected-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    border-bottom: 1px solid #1e293b;
-    padding-bottom: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
   }
-  .selected-title { font-size: 1.05rem; font-weight: 700; }
-  .actions { display: flex; gap: 8px; }
-  .btn {
+  .selected-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .key-badge {
     background: #1e293b;
-    color: #e2e8f0;
-    border: 1px solid #334155;
-    padding: 8px 12px;
+    border: 1.5px solid var(--accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    min-width: 52px;
+    text-align: center;
+  }
+  .key-meta .musical {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .key-meta .chords {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .grid-matches {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .match-card {
+    background: #0f141d;
+    border: 1px solid var(--border);
     border-radius: 10px;
-    font-size: 0.8rem;
+    padding: 7px 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+  }
+  .match-card:active { transform: scale(0.98); }
+  .match-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    display: block;
+  }
+  .match-sub {
+    font-size: 0.74rem;
     font-weight: 600;
-    cursor: pointer;
-    min-height: 40px;
+    color: var(--text);
   }
-  .legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .legend-item {
-    background: #090d16;
-    border: 1px solid #1e293b;
-    border-radius: 12px;
-    padding: 12px;
-    cursor: pointer;
-    text-align: left;
+  .pill {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 6px;
   }
-  .legend-label { font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; }
-  .c-harmonic { color: #22c55e; }
-  .c-boost1 { color: #f59e0b; }
-  .c-boost2 { color: #ef4444; }
-  .legend-value { font-size: 1.05rem; font-weight: 800; color: #f8fafc; }
-  .legend-sub { font-size: 0.75rem; color: #94a3b8; margin-top: 4px; }
-  .hint-text { text-align: center; color: #94a3b8; font-size: 0.92rem; padding: 12px 0; }
-  @media (max-width: 440px) { .legend-grid { grid-template-columns: 1fr; } }
+  .pill-compat { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+  .pill-boost1 { background: rgba(249, 115, 22, 0.18); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.45); }
+  .pill-boost2 { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+  .legend {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 9px;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>CAMELOT MIXING WHEEL</h1>
-  <p class="subtitle">แตะที่คีย์เพื่อดูคีย์มิกซ์ที่เข้ากันและจุด Energy Boost</p>
-</header>
-<div class="wheel-container">
-  <svg id="camelotSvg" viewBox="-220 -220 440 440"></svg>
-</div>
-<div class="info-panel" id="infoPanel">
-  <div class="hint-text">แตะเลือกคีย์บนวงล้อด้านบนเพื่อเริ่มต้น</div>
-</div>
+
+  <div class="header">
+    <div class="title-box">
+      <h1>Camelot Wheel</h1>
+      <p>Mix In Key & Energy Boost</p>
+    </div>
+    <div class="controls">
+      <button id="muteBtn" class="btn sound-on" type="button" aria-pressed="false">
+        <span id="muteIcon">🔊</span>
+        <span id="muteText">เปิดเสียง</span>
+      </button>
+      <button id="resetBtn" class="btn" type="button">รีเซ็ต</button>
+    </div>
+  </div>
+
+  <div class="wheel-wrap">
+    <svg id="wheelSvg" viewBox="-230 -230 460 460"></svg>
+  </div>
+
+  <div class="info-panel" id="infoPanel">
+    <div class="selected-header">
+      <div class="selected-main">
+        <div class="key-badge" id="selCode">--</div>
+        <div class="key-meta">
+          <div class="musical" id="selMusical">แตะเลือกคีย์บนวงล้อ</div>
+          <div class="chords" id="selChords">แสดงคีย์ที่เข้ากันและจุด Energy Boost อัตโนมัติ</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-matches" id="matchGrid"></div>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#ffffff"></i>คีย์หลัก</span>
+    <span><i class="dot" style="background:#10b981"></i>เข้ากัน (-1 / คู่คีย์)</span>
+    <span><i class="dot" style="background:#f97316"></i>Energy Boost +1</span>
+    <span><i class="dot" style="background:#ef4444"></i>High Boost +2</span>
+  </div>
+
 <script>
 const KEYS = [
-  { num: 12, color: "#55efc4", bName: "E Major",       aName: "D-Flat Minor",  bShort: "E",  aShort: "Dbm", bMidi: 64, aMidi: 61 },
-  { num: 1,  color: "#81ecec", bName: "B Major",       aName: "A-Flat Minor",  bShort: "B",  aShort: "Abm", bMidi: 59, aMidi: 56 },
-  { num: 2,  color: "#a3e635", bName: "F-Sharp Major", aName: "E-Flat Minor",  bShort: "F#", aShort: "Ebm", bMidi: 66, aMidi: 63 },
-  { num: 3,  color: "#bef264", bName: "D-Flat Major",  aName: "B-Flat Minor",  bShort: "Db", aShort: "Bbm", bMidi: 61, aMidi: 58 },
-  { num: 4,  color: "#fde047", bName: "A-Flat Major",  aName: "F Minor",       bShort: "Ab", aShort: "Fm",  bMidi: 68, aMidi: 65 },
-  { num: 5,  color: "#fdba74", bName: "E-Flat Major",  aName: "C Minor",       bShort: "Eb", aShort: "Cm",  bMidi: 63, aMidi: 60 },
-  { num: 6,  color: "#fca5a5", bName: "B-Flat Major",  aName: "G Minor",       bShort: "Bb", aShort: "Gm",  bMidi: 58, aMidi: 67 },
-  { num: 7,  color: "#f9a8d4", bName: "F Major",       aName: "D Minor",       bShort: "F",  aShort: "Dm",  bMidi: 65, aMidi: 62 },
-  { num: 8,  color: "#e879f9", bName: "C Major",       aName: "A Minor",       bShort: "C",  aShort: "Am",  bMidi: 60, aMidi: 57 },
-  { num: 9,  color: "#c084fc", bName: "G Major",       aName: "E Minor",       bShort: "G",  aShort: "Em",  bMidi: 67, aMidi: 64 },
-  { num: 10, color: "#93c5fd", bName: "D Major",       aName: "B Minor",       bShort: "D",  aShort: "Bm",  bMidi: 62, aMidi: 59 },
-  { num: 11, color: "#67e8f9", bName: "A Major",       aName: "F-Sharp Minor", bShort: "A",  aShort: "F#m", bMidi: 69, aMidi: 66 }
+  { num: 1,  color: "#16a34a",
+    A: { code: "1A",  name: "Abm", full: "A-Flat Minor", chords: "Abm - E - B - Gb", freqs: [207.65, 246.94, 311.13] },
+    B: { code: "1B",  name: "B",   full: "B Major",      chords: "B - F# - G#m - E", freqs: [246.94, 311.13, 369.99] } },
+  { num: 2,  color: "#059669",
+    A: { code: "2A",  name: "Ebm", full: "E-Flat Minor", chords: "Ebm - B - Gb - Db", freqs: [311.13, 369.99, 466.16] },
+    B: { code: "2B",  name: "F#",  full: "F-Sharp Major",chords: "F# - C# - D#m - B", freqs: [369.99, 466.16, 554.37] } },
+  { num: 3,  color: "#0d9488",
+    A: { code: "3A",  name: "Bbm", full: "B-Flat Minor", chords: "Bbm - Gb - Db - Ab", freqs: [233.08, 277.18, 349.23] },
+    B: { code: "3B",  name: "Db",  full: "D-Flat Major", chords: "Db - Ab - Bbm - Gb", freqs: [277.18, 349.23, 415.30] } },
+  { num: 4,  color: "#0891b2",
+    A: { code: "4A",  name: "Fm",  full: "F Minor",      chords: "Fm - Db - Ab - Eb", freqs: [174.61, 207.65, 261.63] },
+    B: { code: "4B",  name: "Ab",  full: "A-Flat Major", chords: "Ab - Eb - Fm - Db", freqs: [207.65, 261.63, 311.13] } },
+  { num: 5,  color: "#0284c7",
+    A: { code: "5A",  name: "Cm",  full: "C Minor",      chords: "Cm - Ab - Eb - Bb", freqs: [261.63, 311.13, 392.00] },
+    B: { code: "5B",  name: "Eb",  full: "E-Flat Major", chords: "Eb - Bb - Cm - Ab", freqs: [311.13, 392.00, 466.16] } },
+  { num: 6,  color: "#2563eb",
+    A: { code: "6A",  name: "Gm",  full: "G Minor",      chords: "Gm - Eb - Bb - F",  freqs: [196.00, 233.08, 293.66] },
+    B: { code: "6B",  name: "Bb",  full: "B-Flat Major", chords: "Bb - F - Gm - Eb",  freqs: [233.08, 293.66, 349.23] } },
+  { num: 7,  color: "#4f46e5",
+    A: { code: "7A",  name: "Dm",  full: "D Minor",      chords: "Dm - Bb - F - C",   freqs: [293.66, 349.23, 440.00] },
+    B: { code: "7B",  name: "F",   full: "F Major",      chords: "F - C - Dm - Bb",   freqs: [349.23, 440.00, 523.25] } },
+  { num: 8,  color: "#7c3aed",
+    A: { code: "8A",  name: "Am",  full: "A Minor",      chords: "Am - F - C - G",    freqs: [220.00, 261.63, 329.63] },
+    B: { code: "8B",  name: "C",   full: "C Major",      chords: "C - G - Am - F",    freqs: [261.63, 329.63, 392.00] } },
+  { num: 9,  color: "#9333ea",
+    A: { code: "9A",  name: "Em",  full: "E Minor",      chords: "Em - C - G - D",    freqs: [329.63, 392.00, 493.88] },
+    B: { code: "9B",  name: "G",   full: "G Major",      chords: "G - D - Em - C",    freqs: [392.00, 493.88, 587.33] } },
+  { num: 10, color: "#c026d3",
+    A: { code: "10A", name: "Bm",  full: "B Minor",      chords: "Bm - G - D - A",    freqs: [246.94, 293.66, 369.99] },
+    B: { code: "10B", name: "D",   full: "D Major",      chords: "D - A - Bm - G",    freqs: [293.66, 369.99, 440.00] } },
+  { num: 11, color: "#e11d48",
+    A: { code: "11A", name: "F#m", full: "F-Sharp Minor",chords: "F#m - D - A - E",   freqs: [369.99, 440.00, 554.37] },
+    B: { code: "11B", name: "A",   full: "A Major",      chords: "A - E - F#m - D",   freqs: [220.00, 277.18, 329.63] } },
+  { num: 12, color: "#d97706",
+    A: { code: "12A", name: "Dbm", full: "D-Flat Minor", chords: "Dbm - A - E - B",   freqs: [277.18, 329.63, 415.30] },
+    B: { code: "12B", name: "E",   full: "E Major",      chords: "E - B - Dbm - A",   freqs: [329.63, 415.30, 493.88] } }
 ];
-const svg = document.getElementById("camelotSvg");
-const infoPanel = document.getElementById("infoPanel");
-let selectedKey = null;
+
+let selected = null;
+let isMuted = false;
 let audioCtx = null;
 
-function playChord(midi, ring) {
+const muteBtn = document.getElementById("muteBtn");
+const muteIcon = document.getElementById("muteIcon");
+const muteText = document.getElementById("muteText");
+const resetBtn = document.getElementById("resetBtn");
+
+function updateMuteUI() {
+  muteBtn.setAttribute("aria-pressed", String(isMuted));
+  if (isMuted) {
+    muteBtn.classList.remove("sound-on");
+    muteBtn.classList.add("muted-state");
+    muteIcon.textContent = "🔇";
+    muteText.textContent = "ปิดเสียงอยู่";
+  } else {
+    muteBtn.classList.remove("muted-state");
+    muteBtn.classList.add("sound-on");
+    muteIcon.textContent = "🔊";
+    muteText.textContent = "เปิดเสียง";
+  }
+}
+
+muteBtn.addEventListener("click", () => {
+  isMuted = !isMuted;
+  if (isMuted && audioCtx && audioCtx.state === "running") {
+    audioCtx.suspend();
+  } else if (!isMuted && audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+  updateMuteUI();
+});
+
+function playChord(freqs) {
+  if (isMuted || !freqs) return;
   try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const intervals = ring === "B" ? [0, 4, 7, 12] : [0, 3, 7, 12];
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
     const now = audioCtx.currentTime;
-    const master = audioCtx.createGain();
-    master.gain.setValueAtTime(0.001, now);
-    master.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
-    master.gain.exponentialRampToValueAtTime(0.0008, now + 0.8);
-    master.connect(audioCtx.destination);
-    intervals.forEach((s, i) => {
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.001, now);
+    masterGain.gain.exponentialRampToValueAtTime(0.14, now + 0.04);
+    masterGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.85);
+    masterGain.connect(audioCtx.destination);
+
+    freqs.forEach((f, idx) => {
       const osc = audioCtx.createOscillator();
-      osc.type = i === 0 ? "triangle" : "sine";
-      osc.frequency.setValueAtTime(440 * Math.pow(2, (midi + s - 69) / 12), now);
-      osc.connect(master);
+      osc.type = idx === 0 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(f, now);
+      osc.connect(masterGain);
       osc.start(now);
-      osc.stop(now + 0.85);
+      osc.stop(now + 0.88);
     });
   } catch (e) {}
 }
 
-function wrapNum(n) { return ((n - 1 + 12) % 12) + 1; }
-function getKeyData(num, ring) {
-  const item = KEYS.find(k => k.num === num);
-  return {
-    id: num + ring, num, ring,
-    name: ring === "B" ? item.bName : item.aName,
-    shortName: ring === "B" ? item.bShort : item.aShort,
-    midi: ring === "B" ? item.bMidi : item.aMidi
-  };
+function wrapNum(n) {
+  return ((n - 1 + 12) % 12) + 1;
 }
+
 function polarToCartesian(r, angleDeg) {
   const rad = (angleDeg - 90) * Math.PI / 180;
   return { x: r * Math.cos(rad), y: r * Math.sin(rad) };
 }
-function createWedgePath(rIn, rOut, startAngle, endAngle) {
-  const p1 = polarToCartesian(rOut, startAngle);
-  const p2 = polarToCartesian(rOut, endAngle);
-  const p3 = polarToCartesian(rIn, endAngle);
-  const p4 = polarToCartesian(rIn, startAngle);
-  return ["M", p1.x, p1.y, "A", rOut, rOut, 0, 0, 1, p2.x, p2.y, "L", p3.x, p3.y, "A", rIn, rIn, 0, 0, 0, p4.x, p4.y, "Z"].join(" ");
+
+function createSlicePath(rIn, rOut, startDeg, endDeg) {
+  const p1 = polarToCartesian(rOut, startDeg);
+  const p2 = polarToCartesian(rOut, endDeg);
+  const p3 = polarToCartesian(rIn, endDeg);
+  const p4 = polarToCartesian(rIn, startDeg);
+  return `M ${p1.x} ${p1.y} A ${rOut} ${rOut} 0 0 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rIn} ${rIn} 0 0 0 ${p4.x} ${p4.y} Z`;
 }
-function analyzeRelations(sel) {
-  if (!sel) return null;
-  const { num, ring } = sel;
-  const oppRing = ring === "A" ? "B" : "A";
-  return {
-    current: getKeyData(num, ring),
-    relative: getKeyData(num, oppRing),
-    down: getKeyData(wrapNum(num - 1), ring),
-    boost1: getKeyData(wrapNum(num + 1), ring),
-    boost2: getKeyData(wrapNum(num + 2), ring)
-  };
-}
-function selectKey(num, ring) {
-  if (selectedKey && selectedKey.num === num && selectedKey.ring === ring) {
-    selectedKey = null;
-  } else {
-    selectedKey = { num, ring };
-    const kd = getKeyData(num, ring);
-    playChord(kd.midi, ring);
-  }
-  renderWheel();
-  renderInfo();
-}
-function renderWheel() {
+
+function buildWheel() {
+  const svg = document.getElementById("wheelSvg");
   svg.innerHTML = "";
-  const rel = analyzeRelations(selectedKey);
+  const step = 30;
+
   KEYS.forEach((item, idx) => {
-    const centerAngle = idx * 30;
-    const startAngle = centerAngle - 15;
-    const endAngle = centerAngle + 15;
-    ["B", "A"].forEach(ring => {
-      const id = item.num + ring;
-      const rIn = ring === "B" ? 132 : 52;
-      const rOut = ring === "B" ? 212 : 132;
-      const midR = (rIn + rOut) / 2;
-      let status = "normal", badgeText = "", badgeColor = "";
-      if (rel) {
-        if (rel.current.id === id) { status = "selected"; badgeText = "CURRENT"; badgeColor = "#ffffff"; }
-        else if (rel.boost1.id === id) { status = "boost1"; badgeText = "+1 BOOST"; badgeColor = "#f59e0b"; }
-        else if (rel.boost2.id === id) { status = "boost2"; badgeText = "+2 ENERGY"; badgeColor = "#ef4444"; }
-        else if (rel.relative.id === id || rel.down.id === id) {
-          status = "harmonic";
-          badgeText = rel.relative.id === id ? "MAJOR/MINOR" : "-1 SMOOTH";
-          badgeColor = "#22c55e";
-        } else { status = "dimmed"; }
-      }
-      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", createWedgePath(rIn, rOut, startAngle, endAngle));
-      path.setAttribute("fill", item.color);
-      path.setAttribute("class", "wedge");
-      path.setAttribute("opacity", status === "dimmed" ? "0.22" : "0.96");
-      path.setAttribute("stroke", status === "selected" ? "#ffffff" : status === "boost1" ? "#f59e0b" : status === "boost2" ? "#ef4444" : status === "harmonic" ? "#22c55e" : "#090d16");
-      path.setAttribute("stroke-width", status === "selected" ? "4" : status === "normal" || status === "dimmed" ? "2" : "3.5");
-      path.addEventListener("click", () => selectKey(item.num, ring));
-      g.appendChild(path);
-      const textPos = polarToCartesian(midR, centerAngle);
-      const tg = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      tg.setAttribute("class", "wedge-label");
-      tg.setAttribute("opacity", status === "dimmed" ? "0.4" : "1");
-      const ct = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      ct.setAttribute("x", textPos.x);
-      ct.setAttribute("y", textPos.y - (badgeText ? 13 : 8));
-      ct.setAttribute("class", "key-code");
-      ct.setAttribute("fill", "#090d16");
-      ct.textContent = id;
-      const nt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      nt.setAttribute("x", textPos.x);
-      nt.setAttribute("y", textPos.y + (badgeText ? 1.5 : 8.5));
-      nt.setAttribute("class", "key-name");
-      nt.setAttribute("fill", "#090d16");
-      nt.textContent = ring === "B" ? item.bShort : item.aShort;
-      tg.appendChild(ct);
-      tg.appendChild(nt);
-      if (badgeText) {
-        const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        bg.setAttribute("x", textPos.x - 24);
-        bg.setAttribute("y", textPos.y + 10.5);
-        bg.setAttribute("width", 48);
-        bg.setAttribute("height", 11.5);
-        bg.setAttribute("rx", 3);
-        bg.setAttribute("fill", "#090d16");
-        const bt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        bt.setAttribute("x", textPos.x);
-        bt.setAttribute("y", textPos.y + 16.2);
-        bt.setAttribute("font-size", "6.4px");
-        bt.setAttribute("font-weight", "800");
-        bt.setAttribute("fill", badgeColor);
-        bt.textContent = badgeText;
-        tg.appendChild(bg);
-        tg.appendChild(bt);
-      }
-      g.appendChild(tg);
-      svg.appendChild(g);
-    });
+    const startDeg = idx * step - 15;
+    const endDeg = startDeg + step;
+    const midDeg = idx * step;
+
+    // Outer Ring (B - Major)
+    drawRingSlice(svg, item.num, "B", item.B, item.color, 134, 214, startDeg, endDeg, midDeg, 174);
+    // Inner Ring (A - Minor)
+    drawRingSlice(svg, item.num, "A", item.A, item.color, 56, 132, startDeg, endDeg, midDeg, 94);
   });
-  const hub = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-  hub.setAttribute("cx", "0"); hub.setAttribute("cy", "0"); hub.setAttribute("r", "50");
-  hub.setAttribute("fill", "#090d16"); hub.setAttribute("stroke", "#334155"); hub.setAttribute("stroke-width", "2");
-  hub.style.cursor = "pointer";
-  hub.addEventListener("click", resetWheel);
-  svg.appendChild(hub);
-  const ht = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  ht.setAttribute("x", "0"); ht.setAttribute("y", "-6"); ht.setAttribute("text-anchor", "middle");
-  ht.setAttribute("fill", "#f8fafc"); ht.setAttribute("font-size", "11px"); ht.setAttribute("font-weight", "700");
-  ht.textContent = "Camelot";
-  const hs = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  hs.setAttribute("x", "0"); hs.setAttribute("y", "9"); hs.setAttribute("text-anchor", "middle");
-  hs.setAttribute("fill", "#94a3b8"); hs.setAttribute("font-size", "7.5px");
-  hs.textContent = selectedKey ? "แตะเพื่อรีเซ็ต" : "Mix In Key";
-  svg.appendChild(ht); svg.appendChild(hs);
+
+  // Center Reset Circle
+  const centerGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  centerGroup.style.cursor = "pointer";
+  centerGroup.addEventListener("click", resetSelection);
+
+  const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  circle.setAttribute("r", "50");
+  circle.setAttribute("fill", "#131822");
+  circle.setAttribute("stroke", "#2c374b");
+  circle.setAttribute("stroke-width", "2");
+
+  const txt1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  txt1.setAttribute("y", "-4");
+  txt1.setAttribute("text-anchor", "middle");
+  txt1.setAttribute("fill", "#f1f5f9");
+  txt1.setAttribute("font-size", "11");
+  txt1.setAttribute("font-weight", "800");
+  txt1.textContent = "CAMELOT";
+
+  const txt2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  txt2.setAttribute("y", "11");
+  txt2.setAttribute("text-anchor", "middle");
+  txt2.setAttribute("fill", "#94a3b8");
+  txt2.setAttribute("font-size", "9");
+  txt2.textContent = "แตะล้างค่า";
+
+  centerGroup.appendChild(circle);
+  centerGroup.appendChild(txt1);
+  centerGroup.appendChild(txt2);
+  svg.appendChild(centerGroup);
 }
-function renderInfo() {
-  const rel = analyzeRelations(selectedKey);
-  if (!rel) {
-    infoPanel.innerHTML = '<div class="hint-text">แตะเลือกคีย์บนวงล้อด้านบนเพื่อดูคีย์มิกซ์และ Energy Boost</div>';
-    return;
-  }
-  infoPanel.innerHTML = `
-    <div class="selected-header">
-      <div class="selected-title">คีย์ที่เลือก: <span style="color:#38bdf8">${rel.current.id}</span> (${rel.current.shortName} / ${rel.current.name})</div>
-      <div class="actions">
-        <button class="btn" onclick="playChord(${rel.current.midi}, '${rel.current.ring}')">ฟังเสียง</button>
-        <button class="btn" onclick="resetWheel()">ล้างค่า</button>
+
+function drawRingSlice(svg, num, letter, data, color, rIn, rOut, startDeg, endDeg, midDeg, textR) {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.classList.add("sector");
+  g.dataset.num = num;
+  g.dataset.letter = letter;
+
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", createSlicePath(rIn, rOut, startDeg + 0.6, endDeg - 0.6));
+  path.setAttribute("fill", letter === "B" ? color : shadeColor(color, -22));
+  path.setAttribute("stroke", "#0b0e14");
+  path.setAttribute("stroke-width", "1.5");
+  g.appendChild(path);
+
+  const pos = polarToCartesian(textR, midDeg);
+  const codeTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  codeTxt.setAttribute("x", pos.x);
+  codeTxt.setAttribute("y", pos.y - 4);
+  codeTxt.setAttribute("text-anchor", "middle");
+  codeTxt.setAttribute("fill", "#ffffff");
+  codeTxt.setAttribute("font-size", letter === "B" ? "14" : "12.5");
+  codeTxt.setAttribute("font-weight", "800");
+  codeTxt.textContent = data.code;
+
+  const nameTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  nameTxt.setAttribute("x", pos.x);
+  nameTxt.setAttribute("y", pos.y + 11);
+  nameTxt.setAttribute("text-anchor", "middle");
+  nameTxt.setAttribute("fill", "rgba(255,255,255,0.92)");
+  nameTxt.setAttribute("font-size", letter === "B" ? "12.5" : "11.5");
+  nameTxt.setAttribute("font-weight", "700");
+  nameTxt.textContent = data.name;
+
+  g.appendChild(codeTxt);
+  g.appendChild(nameTxt);
+  g.addEventListener("click", () => selectKey(num, letter));
+  svg.appendChild(g);
+}
+
+function shadeColor(hex, percent) {
+  const num = parseInt(hex.replace("#", ""), 16);
+  const amt = Math.round(2.55 * percent);
+  const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+  const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
+  const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+  return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+}
+
+function getKeyObj(num, letter) {
+  return KEYS[num - 1][letter];
+}
+
+function selectKey(num, letter) {
+  selected = { num, letter };
+  const mainData = getKeyObj(num, letter);
+  playChord(mainData.freqs);
+
+  const relLetter = letter === "A" ? "B" : "A";
+  const minus1Num = wrapNum(num - 1);
+  const plus1Num = wrapNum(num + 1);
+  const plus2Num = wrapNum(num + 2);
+
+  const sectors = document.querySelectorAll(".sector");
+  sectors.forEach(sec => {
+    const sNum = parseInt(sec.dataset.num, 10);
+    const sLet = sec.dataset.letter;
+    sec.classList.remove("dimmed", "active-main", "active-compat", "active-boost1", "active-boost2");
+
+    if (sNum === num && sLet === letter) {
+      sec.classList.add("active-main");
+    } else if ((sNum === num && sLet === relLetter) || (sNum === minus1Num && sLet === letter)) {
+      sec.classList.add("active-compat");
+    } else if (sNum === plus1Num && sLet === letter) {
+      sec.classList.add("active-boost1");
+    } else if (sNum === plus2Num && sLet === letter) {
+      sec.classList.add("active-boost2");
+    } else {
+      sec.classList.add("dimmed");
+    }
+  });
+
+  document.getElementById("selCode").textContent = mainData.code;
+  document.getElementById("selMusical").textContent = `${mainData.name} (${mainData.full})`;
+  document.getElementById("selChords").textContent = `คอร์ดหลัก: ${mainData.chords}`;
+
+  const matches = [
+    { label: "คู่ Major / Minor", num, letter: relLetter, pill: "pill-compat" },
+    { label: "ลดระดับ (-1 Step)", num: minus1Num, letter, pill: "pill-compat" },
+    { label: "Energy Boost (+1)", num: plus1Num, letter, pill: "pill-boost1" },
+    { label: "High Boost (+2)", num: plus2Num, letter, pill: "pill-boost2" }
+  ];
+
+  const grid = document.getElementById("matchGrid");
+  grid.innerHTML = "";
+  matches.forEach(m => {
+    const target = getKeyObj(m.num, m.letter);
+    const card = document.createElement("div");
+    card.className = "match-card";
+    card.innerHTML = `
+      <div>
+        <span class="match-label">${m.label}</span>
+        <span class="match-sub">${target.name}</span>
       </div>
-    </div>
-    <div class="legend-grid">
-      <button class="legend-item" onclick="selectKey(${rel.boost1.num}, '${rel.boost1.ring}')">
-        <div class="legend-label c-boost1">Energy Boost (+1)</div>
-        <div class="legend-value">${rel.boost1.id} — ${rel.boost1.shortName} (${rel.boost1.name})</div>
-        <div class="legend-sub">ขยับตามเข็ม 1 ช่อง เพิ่มอารมณ์เพลงแบบเนียนๆ</div>
-      </button>
-      <button class="legend-item" onclick="selectKey(${rel.boost2.num}, '${rel.boost2.ring}')">
-        <div class="legend-label c-boost2">High Energy Boost (+2)</div>
-        <div class="legend-value">${rel.boost2.id} — ${rel.boost2.shortName} (${rel.boost2.name})</div>
-        <div class="legend-sub">ขยับข้าม 2 ช่อง เร่งความพีคให้ฟลอร์ทันที</div>
-      </button>
-      <button class="legend-item" onclick="selectKey(${rel.relative.num}, '${rel.relative.ring}')">
-        <div class="legend-label c-harmonic">Relative Major/Minor</div>
-        <div class="legend-value">${rel.relative.id} — ${rel.relative.shortName} (${rel.relative.name})</div>
-        <div class="legend-sub">สลับวงใน-นอก เปลี่ยนอารมณ์สว่าง/หม่น</div>
-      </button>
-      <button class="legend-item" onclick="selectKey(${rel.down.num}, '${rel.down.ring}')">
-        <div class="legend-label c-harmonic">Smooth Mix (-1)</div>
-        <div class="legend-value">${rel.down.id} — ${rel.down.shortName} (${rel.down.name})</div>
-        <div class="legend-sub">ทวนเข็ม 1 ช่อง ลดระดับพลังงานลงอย่างนุ่มนวล</div>
-      </button>
-    </div>`;
+      <span class="pill ${m.pill}">${target.code}</span>
+    `;
+    card.addEventListener("click", () => selectKey(m.num, m.letter));
+    grid.appendChild(card);
+  });
 }
-function resetWheel() { selectedKey = null; renderWheel(); renderInfo(); }
-renderWheel();
+
+function resetSelection() {
+  selected = null;
+  document.querySelectorAll(".sector").forEach(sec => {
+    sec.classList.remove("dimmed", "active-main", "active-compat", "active-boost1", "active-boost2");
+  });
+  document.getElementById("selCode").textContent = "--";
+  document.getElementById("selMusical").textContent = "แตะเลือกคีย์บนวงล้อ";
+  document.getElementById("selChords").textContent = "แสดงคีย์ที่เข้ากันและจุด Energy Boost อัตโนมัติ";
+  document.getElementById("matchGrid").innerHTML = "";
+}
+
+resetBtn.addEventListener("click", resetSelection);
+buildWheel();
 </script>
 </body>
 </html>
