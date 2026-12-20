@@ -6,15 +6,15 @@
 <title>Camelot Wheel - Harmonic Mixing & Energy Boost</title>
 <style>
   :root {
-    --bg: #0b0e14;
-    --panel: #131822;
-    --border: #232c3d;
-    --text: #f1f5f9;
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
     --muted: #94a3b8;
     --accent: #38bdf8;
-    --boost1: #f97316;
-    --boost2: #ef4444;
-    --compat: #10b981;
+    --boost1: #fb923c;
+    --boost2: #f87171;
+    --compat: #34d399;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -25,12 +25,12 @@
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
-    padding: 12px;
+    padding: 14px;
     user-select: none;
   }
   .header {
     width: 100%;
-    max-width: 520px;
+    max-width: 500px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -38,17 +38,17 @@
     gap: 8px;
   }
   .title-box h1 {
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: 0.3px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
   }
   .title-box p {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     color: var(--muted);
   }
   .controls {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
   }
   .btn {
@@ -56,34 +56,34 @@
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 7px 11px;
-    font-size: 0.78rem;
+    padding: 7px 12px;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    transition: all 0.15s ease;
+    transition: transform 0.12s ease, background 0.15s ease;
   }
   .btn:active { transform: scale(0.96); }
   .btn.muted-state {
-    background: rgba(239, 68, 68, 0.15);
-    border-color: rgba(239, 68, 68, 0.5);
+    background: rgba(239, 68, 68, 0.18);
+    border-color: rgba(239, 68, 68, 0.55);
     color: #fca5a5;
   }
   .btn.sound-on {
-    background: rgba(56, 189, 248, 0.14);
-    border-color: rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.5);
     color: #7dd3fc;
   }
   .wheel-wrap {
     width: 100%;
-    max-width: 470px;
+    max-width: 460px;
     aspect-ratio: 1 / 1;
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 2px 0 10px;
+    margin: 4px 0 12px;
   }
   svg {
     width: 100%;
@@ -92,78 +92,87 @@
   }
   .sector {
     cursor: pointer;
-    transition: opacity 0.2s ease, stroke-width 0.15s ease;
+    transition: opacity 0.2s ease;
   }
   .sector.dimmed {
-    opacity: 0.24;
+    opacity: 0.26;
   }
-  .sector.active-main {
+  .sector-path {
+    stroke: #0f172a;
+    stroke-width: 1.6px;
+    transition: stroke 0.15s ease, stroke-width 0.15s ease;
+  }
+  .sector.active-main .sector-path {
     stroke: #ffffff;
-    stroke-width: 3.2px;
+    stroke-width: 3px;
   }
-  .sector.active-compat {
+  .sector.active-compat .sector-path {
     stroke: var(--compat);
     stroke-width: 2.5px;
   }
-  .sector.active-boost1 {
+  .sector.active-boost1 .sector-path {
     stroke: var(--boost1);
     stroke-width: 2.8px;
   }
-  .sector.active-boost2 {
+  .sector.active-boost2 .sector-path {
     stroke: var(--boost2);
     stroke-width: 2.8px;
   }
+  .sector text {
+    stroke: none !important;
+    paint-order: normal;
+  }
   .info-panel {
     width: 100%;
-    max-width: 520px;
+    max-width: 500px;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 12px 14px;
+    padding: 13px 15px;
   }
   .selected-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
-    padding-bottom: 8px;
+    padding-bottom: 9px;
     border-bottom: 1px solid var(--border);
   }
   .selected-main {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
   }
   .key-badge {
-    background: #1e293b;
-    border: 1.5px solid var(--accent);
-    color: #fff;
+    background: #0f172a;
+    border: 2px solid var(--accent);
+    color: #ffffff;
     font-weight: 800;
-    font-size: 1rem;
-    padding: 4px 10px;
-    border-radius: 8px;
-    min-width: 52px;
+    font-size: 1.05rem;
+    padding: 5px 11px;
+    border-radius: 9px;
+    min-width: 54px;
     text-align: center;
   }
   .key-meta .musical {
-    font-size: 0.95rem;
+    font-size: 0.98rem;
     font-weight: 700;
   }
   .key-meta .chords {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     color: var(--muted);
     margin-top: 2px;
   }
   .grid-matches {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 7px;
+    gap: 8px;
   }
   .match-card {
-    background: #0f141d;
+    background: #0f172a;
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 7px 9px;
+    padding: 8px 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -171,43 +180,43 @@
   }
   .match-card:active { transform: scale(0.98); }
   .match-label {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     color: var(--muted);
     display: block;
   }
   .match-sub {
-    font-size: 0.74rem;
-    font-weight: 600;
+    font-size: 0.78rem;
+    font-weight: 700;
     color: var(--text);
   }
   .pill {
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 800;
-    padding: 3px 7px;
+    padding: 3px 8px;
     border-radius: 6px;
   }
-  .pill-compat { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-  .pill-boost1 { background: rgba(249, 115, 22, 0.18); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.45); }
-  .pill-boost2 { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+  .pill-compat { background: rgba(52, 211, 153, 0.16); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.45); }
+  .pill-boost1 { background: rgba(251, 146, 60, 0.18); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.5); }
+  .pill-boost2 { background: rgba(248, 113, 113, 0.18); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.5); }
   .legend {
     width: 100%;
-    max-width: 520px;
+    max-width: 500px;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 10px;
-    margin-top: 9px;
-    font-size: 0.7rem;
+    gap: 11px;
+    margin-top: 10px;
+    font-size: 0.72rem;
     color: var(--muted);
   }
   .legend span {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
   }
   .dot {
-    width: 8px;
-    height: 8px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     display: inline-block;
   }
@@ -233,7 +242,7 @@
     <svg id="wheelSvg" viewBox="-230 -230 460 460"></svg>
   </div>
 
-  <div class="info-panel" id="infoPanel">
+  <div class="info-panel">
     <div class="selected-header">
       <div class="selected-main">
         <div class="key-badge" id="selCode">--</div>
@@ -248,52 +257,51 @@
 
   <div class="legend">
     <span><i class="dot" style="background:#ffffff"></i>คีย์หลัก</span>
-    <span><i class="dot" style="background:#10b981"></i>เข้ากัน (-1 / คู่คีย์)</span>
-    <span><i class="dot" style="background:#f97316"></i>Energy Boost +1</span>
-    <span><i class="dot" style="background:#ef4444"></i>High Boost +2</span>
+    <span><i class="dot" style="background:#34d399"></i>เข้ากัน (-1 / คู่คีย์)</span>
+    <span><i class="dot" style="background:#fb923c"></i>Energy Boost +1</span>
+    <span><i class="dot" style="background:#f87171"></i>High Boost +2</span>
   </div>
 
 <script>
 const KEYS = [
-  { num: 1,  color: "#16a34a",
+  { num: 1,  outer: "#34c759", inner: "#248a3d",
     A: { code: "1A",  name: "Abm", full: "A-Flat Minor", chords: "Abm - E - B - Gb", freqs: [207.65, 246.94, 311.13] },
     B: { code: "1B",  name: "B",   full: "B Major",      chords: "B - F# - G#m - E", freqs: [246.94, 311.13, 369.99] } },
-  { num: 2,  color: "#059669",
+  { num: 2,  outer: "#30d158", inner: "#208e3b",
     A: { code: "2A",  name: "Ebm", full: "E-Flat Minor", chords: "Ebm - B - Gb - Db", freqs: [311.13, 369.99, 466.16] },
     B: { code: "2B",  name: "F#",  full: "F-Sharp Major",chords: "F# - C# - D#m - B", freqs: [369.99, 466.16, 554.37] } },
-  { num: 3,  color: "#0d9488",
+  { num: 3,  outer: "#00c7be", inner: "#00827c",
     A: { code: "3A",  name: "Bbm", full: "B-Flat Minor", chords: "Bbm - Gb - Db - Ab", freqs: [233.08, 277.18, 349.23] },
     B: { code: "3B",  name: "Db",  full: "D-Flat Major", chords: "Db - Ab - Bbm - Gb", freqs: [277.18, 349.23, 415.30] } },
-  { num: 4,  color: "#0891b2",
+  { num: 4,  outer: "#32ade6", inner: "#1e749c",
     A: { code: "4A",  name: "Fm",  full: "F Minor",      chords: "Fm - Db - Ab - Eb", freqs: [174.61, 207.65, 261.63] },
     B: { code: "4B",  name: "Ab",  full: "A-Flat Major", chords: "Ab - Eb - Fm - Db", freqs: [207.65, 261.63, 311.13] } },
-  { num: 5,  color: "#0284c7",
+  { num: 5,  outer: "#007aff", inner: "#0051a8",
     A: { code: "5A",  name: "Cm",  full: "C Minor",      chords: "Cm - Ab - Eb - Bb", freqs: [261.63, 311.13, 392.00] },
     B: { code: "5B",  name: "Eb",  full: "E-Flat Major", chords: "Eb - Bb - Cm - Ab", freqs: [311.13, 392.00, 466.16] } },
-  { num: 6,  color: "#2563eb",
+  { num: 6,  outer: "#5856d6", inner: "#3a3891",
     A: { code: "6A",  name: "Gm",  full: "G Minor",      chords: "Gm - Eb - Bb - F",  freqs: [196.00, 233.08, 293.66] },
     B: { code: "6B",  name: "Bb",  full: "B-Flat Major", chords: "Bb - F - Gm - Eb",  freqs: [233.08, 293.66, 349.23] } },
-  { num: 7,  color: "#4f46e5",
+  { num: 7,  outer: "#af52de", inner: "#733294",
     A: { code: "7A",  name: "Dm",  full: "D Minor",      chords: "Dm - Bb - F - C",   freqs: [293.66, 349.23, 440.00] },
     B: { code: "7B",  name: "F",   full: "F Major",      chords: "F - C - Dm - Bb",   freqs: [349.23, 440.00, 523.25] } },
-  { num: 8,  color: "#7c3aed",
+  { num: 8,  outer: "#ff2d55", inner: "#a81935",
     A: { code: "8A",  name: "Am",  full: "A Minor",      chords: "Am - F - C - G",    freqs: [220.00, 261.63, 329.63] },
     B: { code: "8B",  name: "C",   full: "C Major",      chords: "C - G - Am - F",    freqs: [261.63, 329.63, 392.00] } },
-  { num: 9,  color: "#9333ea",
+  { num: 9,  outer: "#ff3b30", inner: "#a6221b",
     A: { code: "9A",  name: "Em",  full: "E Minor",      chords: "Em - C - G - D",    freqs: [329.63, 392.00, 493.88] },
     B: { code: "9B",  name: "G",   full: "G Major",      chords: "G - D - Em - C",    freqs: [392.00, 493.88, 587.33] } },
-  { num: 10, color: "#c026d3",
+  { num: 10, outer: "#ff9500", inner: "#a86200",
     A: { code: "10A", name: "Bm",  full: "B Minor",      chords: "Bm - G - D - A",    freqs: [246.94, 293.66, 369.99] },
     B: { code: "10B", name: "D",   full: "D Major",      chords: "D - A - Bm - G",    freqs: [293.66, 369.99, 440.00] } },
-  { num: 11, color: "#e11d48",
+  { num: 11, outer: "#ffcc00", inner: "#a68500",
     A: { code: "11A", name: "F#m", full: "F-Sharp Minor",chords: "F#m - D - A - E",   freqs: [369.99, 440.00, 554.37] },
     B: { code: "11B", name: "A",   full: "A Major",      chords: "A - E - F#m - D",   freqs: [220.00, 277.18, 329.63] } },
-  { num: 12, color: "#d97706",
+  { num: 12, outer: "#a8e01f", inner: "#6c9111",
     A: { code: "12A", name: "Dbm", full: "D-Flat Minor", chords: "Dbm - A - E - B",   freqs: [277.18, 329.63, 415.30] },
     B: { code: "12B", name: "E",   full: "E Major",      chords: "E - B - Dbm - A",   freqs: [329.63, 415.30, 493.88] } }
 ];
 
-let selected = null;
 let isMuted = false;
 let audioCtx = null;
 
@@ -382,27 +390,24 @@ function buildWheel() {
     const endDeg = startDeg + step;
     const midDeg = idx * step;
 
-    // Outer Ring (B - Major)
-    drawRingSlice(svg, item.num, "B", item.B, item.color, 134, 214, startDeg, endDeg, midDeg, 174);
-    // Inner Ring (A - Minor)
-    drawRingSlice(svg, item.num, "A", item.A, item.color, 56, 132, startDeg, endDeg, midDeg, 94);
+    drawRingSlice(svg, item.num, "B", item.B, item.outer, 134, 214, startDeg, endDeg, midDeg, 174);
+    drawRingSlice(svg, item.num, "A", item.A, item.inner, 56, 132, startDeg, endDeg, midDeg, 94);
   });
 
-  // Center Reset Circle
   const centerGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
   centerGroup.style.cursor = "pointer";
   centerGroup.addEventListener("click", resetSelection);
 
   const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
   circle.setAttribute("r", "50");
-  circle.setAttribute("fill", "#131822");
-  circle.setAttribute("stroke", "#2c374b");
+  circle.setAttribute("fill", "#1e293b");
+  circle.setAttribute("stroke", "#475569");
   circle.setAttribute("stroke-width", "2");
 
   const txt1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
   txt1.setAttribute("y", "-4");
   txt1.setAttribute("text-anchor", "middle");
-  txt1.setAttribute("fill", "#f1f5f9");
+  txt1.setAttribute("fill", "#f8fafc");
   txt1.setAttribute("font-size", "11");
   txt1.setAttribute("font-weight", "800");
   txt1.textContent = "CAMELOT";
@@ -420,17 +425,16 @@ function buildWheel() {
   svg.appendChild(centerGroup);
 }
 
-function drawRingSlice(svg, num, letter, data, color, rIn, rOut, startDeg, endDeg, midDeg, textR) {
+function drawRingSlice(svg, num, letter, data, fillColor, rIn, rOut, startDeg, endDeg, midDeg, textR) {
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
   g.classList.add("sector");
   g.dataset.num = num;
   g.dataset.letter = letter;
 
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", createSlicePath(rIn, rOut, startDeg + 0.6, endDeg - 0.6));
-  path.setAttribute("fill", letter === "B" ? color : shadeColor(color, -22));
-  path.setAttribute("stroke", "#0b0e14");
-  path.setAttribute("stroke-width", "1.5");
+  path.classList.add("sector-path");
+  path.setAttribute("d", createSlicePath(rIn, rOut, startDeg + 0.7, endDeg - 0.7));
+  path.setAttribute("fill", fillColor);
   g.appendChild(path);
 
   const pos = polarToCartesian(textR, midDeg);
@@ -447,7 +451,7 @@ function drawRingSlice(svg, num, letter, data, color, rIn, rOut, startDeg, endDe
   nameTxt.setAttribute("x", pos.x);
   nameTxt.setAttribute("y", pos.y + 11);
   nameTxt.setAttribute("text-anchor", "middle");
-  nameTxt.setAttribute("fill", "rgba(255,255,255,0.92)");
+  nameTxt.setAttribute("fill", "rgba(255,255,255,0.95)");
   nameTxt.setAttribute("font-size", letter === "B" ? "12.5" : "11.5");
   nameTxt.setAttribute("font-weight", "700");
   nameTxt.textContent = data.name;
@@ -458,21 +462,11 @@ function drawRingSlice(svg, num, letter, data, color, rIn, rOut, startDeg, endDe
   svg.appendChild(g);
 }
 
-function shadeColor(hex, percent) {
-  const num = parseInt(hex.replace("#", ""), 16);
-  const amt = Math.round(2.55 * percent);
-  const R = Math.max(0, Math.min(255, (num >> 16) + amt));
-  const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
-  const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
-  return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
-}
-
 function getKeyObj(num, letter) {
   return KEYS[num - 1][letter];
 }
 
 function selectKey(num, letter) {
-  selected = { num, letter };
   const mainData = getKeyObj(num, letter);
   playChord(mainData.freqs);
 
@@ -530,7 +524,6 @@ function selectKey(num, letter) {
 }
 
 function resetSelection() {
-  selected = null;
   document.querySelectorAll(".sector").forEach(sec => {
     sec.classList.remove("dimmed", "active-main", "active-compat", "active-boost1", "active-boost2");
   });
